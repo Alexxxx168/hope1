@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprobación Masiva de Calificaciones - Hope4Guatemala</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <!-- BARRA LATERAL -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex flex-shrink-0">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="p-2 bg-emerald-600 rounded-lg">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                </div>
+                <h1 class="text-xl font-bold tracking-wide">Hope4Guatemala</h1>
+            </div>
+
+            <nav class="space-y-2">
+                <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/alumnos" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Alumnos</span>
+                </a>
+                <a href="/pagos" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
+                    <i data-lucide="wallet" class="w-5 h-5 text-emerald-400"></i>
+                    <span>Gestión de Pagos</span>
+                </a>
+                <a href="/calificaciones" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span>Calificaciones</span>
+                </a>
+                <a href="/admin/aprobacion-notas" class="flex items-center gap-3 px-4 py-3 bg-emerald-600 rounded-lg text-white font-medium shadow-sm transition">
+                    <i data-lucide="check-check" class="w-5 h-5"></i>
+                    <span>Aprobar Notas</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-600/30 flex items-center justify-center font-bold text-emerald-400 uppercase">
+                    {{ session.get('username')[0] }}
+                </div>
+                <div>
+                    <p class="text-sm font-semibold capitalize">{{ session.get('username') }}</p>
+                    <p class="text-xs text-emerald-400 uppercase font-bold tracking-wider">Admin</p>
+                </div>
+            </div>
+            <a href="/logout" title="Cerrar Sesión" class="p-2 text-slate-400 hover:text-rose-400 transition">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col overflow-y-auto w-full">
+        <header class="bg-white border-b border-gray-200 px-6 sm:px-8 py-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Aprobación Consolidada de Notas por Grado</h2>
+                <p class="text-sm text-gray-500">Revisa todas las asignaturas de un grado y apruébalas de un solo golpe</p>
+            </div>
+
+            <!-- SELECTOR DE GRADO Y BOTÓN MASIVO -->
+            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                <form method="GET" action="{{ url_for('aprobacion_notas_general') }}" class="flex items-center gap-2">
+                    <select name="grado" onchange="this.form.submit()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm bg-white font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                        {% for g in grados %}
+                        <option value="{{ g }}" {% if grado_seleccionado == g %}selected{% endif %}>{{ g }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <form method="POST" action="{{ url_for('aprobar_todas_notas_grado') }}">
+                    <input type="hidden" name="grado" value="{{ grado_seleccionado }}">
+                    <button type="submit" onclick="return confirm('¿Aprobar y publicar TODAS las calificaciones de {{ grado_seleccionado }}?')" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-bold shadow-md transition flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i> Aprobar TODO {{ grado_seleccionado }}
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="p-6 sm:p-8 space-y-6 max-w-full mx-auto w-full">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% if mensajes %}
+                    <div class="space-y-2">
+                        {% for cat, msg in mensajes %}
+                        <div class="p-4 rounded-xl text-sm font-medium {% if cat == 'success' %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-rose-50 text-rose-800 border border-rose-200{% endif %}">
+                            {{ msg }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- TABLA MATRIZ DE CALIFICACIONES -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-slate-50">
+                    <h3 class="text-md font-bold text-slate-800">Grado: <span class="text-emerald-700">{{ grado_seleccionado }}</span></h3>
+                    <span class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full border border-amber-200">
+                        {{ total_pendientes }} calificaciones pendientes por revisar
+                    </span>
+                </div>
+
+                <div class="w-full overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[1000px]">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-xs uppercase font-semibold">
+                                <th class="py-3 px-4 border-b border-slate-800 w-56 sticky left-0 bg-slate-900 shadow-md">Alumno(a)</th>
+                                {% for mat in materias %}
+                                <th class="py-3 px-3 border-b border-slate-800 text-center">
+                                    <div class="text-[11px] font-bold tracking-tight mb-1">{{ mat }}</div>
+                                    <form method="POST" action="{{ url_for('aprobar_materia_grado') }}" class="inline-block">
+                                        <input type="hidden" name="grado" value="{{ grado_seleccionado }}">
+                                        <input type="hidden" name="materia" value="{{ mat }}">
+                                        <button type="submit" title="Aprobar materia completa" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold">
+                                            Aprobar Asignatura
+                                        </button>
+                                    </form>
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 text-xs">
+                            {% for e in estudiantes %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-3 px-4 font-bold text-gray-900 sticky left-0 bg-white shadow-sm border-r border-gray-200">
+                                    {{ e.nombre }}
+                                </td>
+                                {% for mat in materias %}
+                                {% set n = matriz_notas[e.id].get(mat) %}
+                                <td class="py-3 px-3 text-center border-r border-gray-100">
+                                    {% if n %}
+                                        <div class="font-bold text-sm {% if n.promedio_final >= 60 %}text-emerald-700{% else %}text-rose-600{% endif %}">
+                                            {{ "%.1f"|format(n.promedio_final) }}
+                                        </div>
+                                        <div class="text-[10px] text-gray-400 mt-0.5">
+                                            B1:{{ n.bimestre_1|int }} | B2:{{ n.bimestre_2|int }} | B3:{{ n.bimestre_3|int }} | B4:{{ n.bimestre_4|int }}
+                                        </div>
+                                        {% if n.estado_aprobacion == 'Aprobado' %}
+                                            <span class="inline-block mt-1 text-[9px] uppercase font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Aprobado</span>
+                                        {% else %}
+                                            <span class="inline-block mt-1 text-[9px] uppercase font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">Pendiente</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-gray-300 italic">-</span>
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="{{ materias|length + 1 }}" class="text-center py-10 text-gray-400">
+                                    No hay alumnos registrados en {{ grado_seleccionado }}.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

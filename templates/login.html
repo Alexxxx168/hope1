@@ -3,59 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Sistema Escolar</title>
-    <link rel="icon" href="{{ url_for('static', filename='img/logochiquito.png') }}" type="image/png">
-    <!-- CDN de Tailwind CSS -->
+    <title>Iniciar Sesión - Control Escolar</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              avocado: '#5C8001',
+              apple: '#7CB518',
+              pantoneOrange: '#FF5E00',
+              webOrange: '#FFAE21',
+              citrine: '#F3DE2C',
+              emerald: {
+                50:  '#f4f8eb',
+                100: '#e5efc9',
+                200: '#cce096',
+                300: '#aed05d',
+                400: '#7CB518',
+                500: '#6b9d10',
+                600: '#5C8001',
+                700: '#496601',
+                800: '#395001',
+                900: '#2b3d01',
+              }
+            }
+          }
+        }
+      }
+    </script>
 </head>
-<body class="bg-slate-900 font-sans text-gray-800 antialiased flex items-center justify-center h-screen">
+<body class="min-h-screen bg-gray-100 font-sans text-gray-800 antialiased flex items-center justify-center p-0 sm:p-6">
 
-    <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl space-y-6">
-        
-        <!-- ENCABEZADO -->
-        <div class="text-center space-y-2">
-            <div class="inline-flex p-3 bg-indigo-50 text-indigo-600 rounded-xl mb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                </svg>
+    <div class="w-full max-w-5xl min-h-screen sm:min-h-[620px] bg-white sm:rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-gray-200/80">
+
+        <!-- PANEL IZQUIERDO: IDENTIDAD VISUAL Y PALETA -->
+        <div class="lg:col-span-6 relative bg-gradient-to-br from-[#5C8001] via-[#496601] to-[#2b3d01] text-white p-8 sm:p-12 flex flex-col justify-between overflow-hidden">
+            <!-- Acentos geométricos con la paleta -->
+            <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#7CB518]/25 blur-2xl"></div>
+            <div class="pointer-events-none absolute bottom-16 -left-16 w-56 h-56 rounded-full bg-[#FFAE21]/20 blur-2xl"></div>
+            <div class="pointer-events-none absolute top-1/2 right-8 w-24 h-24 rounded-2xl rotate-12 border border-[#F3DE2C]/25"></div>
+            <div class="pointer-events-none absolute bottom-8 right-12 w-12 h-12 rounded-xl -rotate-12 bg-[#FF5E00]/25"></div>
+
+            <!-- Marca superior -->
+            <div class="relative z-10 flex items-center justify-between gap-4">
+                <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-2xl border border-white/15">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Esperanza Para Guatemala" class="h-9 w-9 object-contain rounded-lg bg-white p-1">
+                    <span class="font-bold tracking-wide text-sm sm:text-base">Hope4Guatemala</span>
+                </div>
+                <span class="hidden sm:inline-block h-2.5 w-2.5 rounded-full bg-[#F3DE2C]"></span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900">Control Escolar</h1>
-            <p class="text-sm text-gray-500">Ingresa tus credenciales para acceder</p>
+
+            <!-- Mensaje central -->
+            <div class="relative z-10 my-10 space-y-4">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#F3DE2C]">
+                    <span class="w-6 h-0.5 bg-[#FFAE21] rounded-full"></span>
+                    <span>Plataforma Académica y Administrativa</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+                    ¡Hola! Qué bueno tenerte de vuelta
+                </h1>
+
+                <blockquote class="space-y-1 max-w-md border-l-2 border-[#FFAE21]/80 pl-4">
+                    <p class="text-sm sm:text-base text-lime-50/95 italic leading-relaxed">
+                        "Instruye al niño en su camino, y aun cuando fuere viejo no se apartará de él"
+                    </p>
+                    <footer class="text-xs font-semibold tracking-wide text-[#F3DE2C]">
+                        Proverbios 22:6
+                    </footer>
+                </blockquote>
+
+                <!-- Barra decorativa con los colores de la marca -->
+                <div class="pt-2 flex items-center gap-2">
+                    <span class="h-2 w-10 rounded-full bg-[#7CB518]"></span>
+                    <span class="h-2 w-8 rounded-full bg-[#FFAE21]"></span>
+                    <span class="h-2 w-6 rounded-full bg-[#FF5E00]"></span>
+                    <span class="h-2 w-4 rounded-full bg-[#F3DE2C]"></span>
+                </div>
+            </div>
+
+            <!-- Pie izquierdo -->
+            <div class="relative z-10 flex items-center justify-between text-xs text-lime-100/75 border-t border-white/15 pt-4">
+                <span>Control Escolar</span>
+                <span>Esperanza Para Guatemala</span>
+            </div>
         </div>
 
-        <!-- MENSAJE DE ERROR (SI EXISTE) -->
-        {% if error %}
-        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <span>{{ error }}</span>
-        </div>
-        {% endif %}
+        <!-- PANEL DERECHO: FORMULARIO DE ACCESO -->
+        <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-white">
+            <div class="w-full max-w-md mx-auto space-y-6">
 
-        <!-- FORMULARIO -->
-        <form action="/login" method="POST" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Usuario</label>
-                <input type="text" name="username" required placeholder="Ej. admin o profe_ana" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm transition">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 lg:hidden mb-2">
+                        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Esperanza Para Guatemala" class="h-8 w-8 object-contain">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#5C8001]">Control Escolar</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">Iniciar sesión</h2>
+                    <p class="text-sm text-gray-500">Ingresa tu usuario y contraseña para continuar.</p>
+                </div>
+
+                <!-- MENSAJE DE ERROR -->
+                {% if error %}
+                <div role="alert" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-start gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#FF5E00] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <!-- FORMULARIO -->
+                <form action="/login" method="POST" class="space-y-4">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+                    <div>
+                        <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
+                            Usuario
+                        </label>
+                        <input id="username" type="text" name="username" required autocomplete="username"
+                               placeholder="Ingresa tu nombre de usuario"
+                               class="w-full px-4 py-3 bg-gray-50/70 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#7CB518] focus:border-[#5C8001] focus:outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
+                            Contraseña
+                        </label>
+                        <input id="password" type="password" name="password" required autocomplete="current-password"
+                               placeholder="••••••••"
+                               class="w-full px-4 py-3 bg-gray-50/70 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#7CB518] focus:border-[#5C8001] focus:outline-none transition">
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-[#5C8001] hover:bg-[#496601] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                        <span>Iniciar sesión</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#F3DE2C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </form>
+
             </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-                <input type="password" name="password" required placeholder="••••••••" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm transition">
-            </div>
-
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-sm transition duration-200">
-                Iniciar Sesión
-            </button>
-        </form>
-
-        <!-- CREDENCIALES DE PRUEBA -->
-        <div class="border-t border-gray-100 pt-4 text-xs text-gray-400 space-y-1">
-            <p class="font-medium text-gray-500">Credenciales de prueba integradas:</p>
-            <p>• Admin: <code class="bg-gray-100 px-1 py-0.5 rounded text-gray-600">admin</code> / <code class="bg-gray-100 px-1 py-0.5 rounded text-gray-600">1234</code></p>
-            <p>• Maestro: <code class="bg-gray-100 px-1 py-0.5 rounded text-gray-600">profe_ana</code> / <code class="bg-gray-100 px-1 py-0.5 rounded text-gray-600">1234</code></p>
         </div>
 
     </div>

@@ -3,168 +3,373 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alumnos y Fichas - Control Escolar</title>
+    <title>Gestión de Alumnos - Control Escolar</title>
+    <!-- CDN de Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos de Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}" type="image/png">
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              emerald: {
+                50:  '#f4f8eb',
+                100: '#e5efc9',
+                200: '#cce096',
+                300: '#aed05d',
+                400: '#7CB518',
+                500: '#6b9d10',
+                600: '#5C8001', /* Avocado (Principal) */
+                700: '#496601',
+                800: '#395001',
+                900: '#2b3d01',
+              }
+            }
+          }
+        }
+      }
+    </script>
 </head>
-<body class="bg-gray-50 font-sans text-gray-800 antialiased flex h-screen overflow-hidden">
-<!-- BANNER / HEADER SUPERIOR PARA MÓVIL (Solo visible en pantallas pequeñas) -->
-<div class="bg-slate-900 text-white p-4 flex justify-between items-center md:hidden border-b border-slate-800">
-    <div class="flex items-center gap-2">
-        <span class="font-bold text-base tracking-wide">Hope4 Guatemala</span>
-    </div>
-    <!-- Botón Hambuguesa -->
-    <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:text-white focus:outline-none">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-    </button>
-</div>
-    <!-- BARRA LATERAL -->
-    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex">
-        <div class="p-6">
-            <div class="flex items-center gap-3 mb-8">
-                <div class="p-2 bg-emerald-600 rounded-lg">
-                    <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
-                </div>
-                <h1 class="text-xl font-bold tracking-wide">Colegio App</h1>
-            </div>
-<nav class="space-y-2">
-    <!-- El Dashboard lo ven ambos -->
-    <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-        <span>Dashboard</span>
-    </a>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
 
-    <!-- EXCLUSIVO PARA ADMINISTRADOR: Alumnos y Fichas -->
-    {% if rol == 'admin' %}
-    <a href="/alumnos" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
-        <i data-lucide="users" class="w-5 h-5"></i>
-        <span>Alumnos y Fichas</span>
-    </a>
-    {% endif %}
-
-    <!-- Calificaciones (Notas): Lo ven ambos, y aquí estamos parados -->
-    <a href="/calificaciones" class="flex items-center gap-3 px-4 py-3 bg-emerald-600 rounded-lg text-white font-medium shadow-sm transition">
-        <i data-lucide="file-text" class="w-5 h-5"></i>
-        <span>Calificaciones (Notas)</span>
-    </a>
-    
-    <!-- Sección exclusiva de Administración -->
-    {% if rol == 'admin' %}
-    <div class="pt-4 mt-4 border-t border-slate-800 space-y-2">
-        <p class="px-4 text-xs font-semibold uppercase text-slate-500 tracking-wider">Administración</p>
-        <a href="/usuarios" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition">
-            <i data-lucide="user-cog" class="w-5 h-5 text-emerald-400"></i>
-            <span>Gestión de Docentes</span>
-        </a>
-    </div>
-    {% endif %}
-</nav>
-
-        <div class="p-4 border-t border-slate-800 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-emerald-600/30 flex items-center justify-center font-bold text-emerald-400 uppercase">
-                    {{ session.get('username')[0] }}
-                </div>
-                <div>
-                    <p class="text-sm font-semibold capitalize">{{ session.get('username') }}</p>
-                    <p class="text-xs text-emerald-400 uppercase font-bold tracking-wider">{{ rol }}</p>
-                </div>
-            </div>
-            <a href="/logout" title="Cerrar Sesión" class="p-2 text-slate-400 hover:text-rose-400 transition">
-                <i data-lucide="log-out" class="w-5 h-5"></i>
-            </a>
-        </div>
-    </aside>
-
+{% include '_sidebar.html' %}
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 flex flex-col overflow-y-auto">
-        <header class="bg-white border-b border-gray-200 px-8 py-5 flex justify-between items-center">
+    <main class="flex-1 flex flex-col overflow-y-auto w-full">
+
+        <!-- CABECERA -->
+        <header class="bg-white border-b border-gray-200 px-6 sm:px-8 py-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h2 class="text-2xl font-bold text-gray-900">Directorio de Alumnos</h2>
-                <p class="text-sm text-gray-500">Gestión y fichas completas de estudiantes</p>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Directorio de Alumnos</h2>
+                <p class="text-sm text-gray-500">
+                    {% if rol == 'admin' %}
+                        Gestión completa de fichas y expedientes estudiantiles
+                    {% elif rol == 'secretaria' %}
+                        Consulta y actualización de datos de alumnos (Secretaría)
+                    {% else %}
+                        Listado de alumnos de tu grado asignado
+                    {% endif %}
+                </p>
             </div>
             
-            {% if rol == 'admin' %}
-            <form method="GET" action="/alumnos" class="flex items-center gap-2">
-                <label class="text-sm font-medium text-gray-600">Filtrar Grado:</label>
-                <select name="grado" onchange="this.form.submit()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="todos">Todos los Grados</option>
-                    {% for g in grados %}
-                    <option value="{{ g }}" {% if grado_seleccionado == g %}selected{% endif %}>{{ g }}</option>
-                    {% endfor %}
-                </select>
-            </form>
+            <!-- BOTÓN DE INSCRIBIR (Admin y Secretaría) -->
+            {% if rol in ['admin', 'secretaria'] %}
+            <button onclick="document.getElementById('modalEstudiante').classList.remove('hidden')" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-lg shadow-sm transition">
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                <span>Inscribir Alumno</span>
+            </button>
             {% endif %}
         </header>
 
-        <div class="p-8 space-y-6">
+        <div class="p-4 sm:p-8 space-y-6 sm:space-y-8">
+
+            <!-- MENSAJES FLASH DINÁMICOS CON DESVANECIMIENTO -->
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% if mensajes %}
+                    <div id="contenedor-alertas" class="space-y-2 transition-opacity duration-500 ease-in-out">
+                        {% for categoria, mensaje in mensajes %}
+                            <div class="rounded-lg px-4 py-3 text-sm
+                                {% if categoria == 'success' %}bg-emerald-50 text-emerald-800 border border-emerald-200
+                                {% elif categoria == 'error' or categoria == 'danger' %}bg-rose-50 text-rose-800 border border-rose-200
+                                {% else %}bg-slate-50 text-slate-800 border border-slate-200{% endif %}">
+                                {{ mensaje }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- FILTROS DE BÚSQUEDA, GRADO Y ESTADO -->
+            <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
+                <form method="GET" action="/alumnos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <!-- Búsqueda por nombre -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Buscar Alumno</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </span>
+                            <input type="text" name="busqueda" value="{{ busqueda_actual }}" placeholder="Nombre del alumno..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Filtro por Grado -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Filtrar por Grado</label>
+                        <select name="grado" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white text-sm">
+                            <option value="todos">Todos los Grados</option>
+                            {% for g in grados %}
+                                <option value="{{ g }}" {% if grado_seleccionado == g %}selected{% endif %}>{{ g }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Estado Académico (Admin y Secretaría) -->
+                    {% if rol in ['admin', 'secretaria'] %}
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Estado Académico</label>
+                        <select name="estado" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white text-sm">
+                            <option value="todos" {% if estado_seleccionado == 'todos' %}selected{% endif %}>Todos los Estados</option>
+                            <option value="Activo" {% if estado_seleccionado == 'Activo' %}selected{% endif %}>Activos</option>
+                            <option value="Inactivo" {% if estado_seleccionado == 'Inactivo' %}selected{% endif %}>Inactivos / Graduados</option>
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <!-- Botones de Acción de Filtro -->
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 px-4 rounded-lg text-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="filter" class="w-4 h-4"></i> Filtrar
+                        </button>
+                        <a href="/alumnos" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm transition flex items-center justify-center" title="Limpiar filtros">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TABLA DE ALUMNOS -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
+                    <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i> Listado de Estudiantes ({{ estudiantes|length }})
+                    </h3>
+                </div>
+
+                <div class="w-full overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
                         <thead>
                             <tr class="bg-gray-50 text-gray-600 text-xs uppercase font-semibold border-b border-gray-200">
-                                <th class="py-3 px-6">ID</th>
-                                <th class="py-3 px-6">Estudiante</th>
-                                <th class="py-3 px-6">Grado</th>
-                                <th class="py-3 px-6">Estado Pago</th>
+                                <th class="py-3 px-6 text-left">Alumno</th>
+                                <th class="py-3 px-6 text-left">Grado</th>
+                                <th class="py-3 px-6 text-left">Contacto / Tutor</th>
+                                <th class="py-3 px-6 text-center">Estado</th>
                                 <th class="py-3 px-6 text-center">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 text-sm">
-                            {% for e in estudiantes %}
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="py-4 px-6 font-medium text-gray-500">#{{ e.id }}</td>
-                                <td class="py-4 px-6 font-bold text-gray-900">{{ e.nombre }}</td>
-                                <td class="py-4 px-6 text-gray-600 font-medium">{{ e.grado }}</td>
+                            {% for est in estudiantes %}
+                            <tr class="hover:bg-gray-50 transition {% if est.estado_academico != 'Activo' %}bg-gray-50/60{% endif %}">
                                 <td class="py-4 px-6">
-                                    {% if e.estado_pago == 'Al día' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Al día
-                                    </span>
-                                    {% else %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-800">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Pendiente
-                                    </span>
-                                    {% endif %}
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs flex-shrink-0 uppercase overflow-hidden border border-emerald-200">
+                                            {% if est.foto %}
+                                                <img src="{{ url_for('static', filename='uploads/' + est.foto) }}" alt="{{ est.nombre }}" class="w-full h-full object-cover">
+                                            {% else %}
+                                                {{ est.nombre[0] }}
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-900">{{ est.nombre }}</p>
+                                            <p class="text-xs text-gray-500">CUI: {{ est.cui or 'No registrado' }}</p>
+                                        </div>
+                                    </div>
                                 </td>
+
+                                <td class="py-4 px-6 text-gray-700 font-medium">
+                                    {{ est.grado }}
+                                </td>
+
+                                <td class="py-4 px-6 text-gray-600">
+                                    <p class="text-xs font-semibold">{{ est.tutor or est.padre or 'Sin tutor' }}</p>
+                                    <p class="text-xs text-gray-400">{{ est.telefono or 'Sin teléfono' }}</p>
+                                </td>
+
                                 <td class="py-4 px-6 text-center">
-                                    <div class="flex justify-center gap-2">
-                                        <a href="/estudiante/{{ e.id }}/notas" class="px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 rounded-lg transition flex items-center gap-1 text-xs font-medium border border-emerald-200 bg-emerald-50/40">
-                                            <i data-lucide="book-open" class="w-4 h-4"></i> Notas
+                                    <div class="flex flex-col items-center gap-1">
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+                                            {% if est.estado_academico == 'Activo' %} bg-sky-100 text-sky-800
+                                            {% else %} bg-slate-200 text-slate-700 {% endif %}">
+                                            {{ est.estado_academico }}
+                                        </span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+                                            {% if est.estado_pago == 'Al día' %} bg-emerald-100 text-emerald-800
+                                            {% else %} bg-rose-100 text-rose-800 {% endif %}">
+                                            Pago: {{ est.estado_pago }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="py-4 px-6 text-center">
+                                    <div class="flex justify-center items-center gap-2">
+                                        <!-- Perfil / Estado de Cuenta (Admin y Secretaría) -->
+                                        {% if rol in ['admin', 'secretaria'] %}
+                                        <a href="/admin/estudiante/{{ est.id }}/perfil" class="px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 rounded-lg transition flex items-center gap-1.5 text-xs font-medium border border-emerald-200 bg-emerald-50/40" title="Ver expediente y estado de cuenta">
+                                            <i data-lucide="wallet" class="w-4 h-4"></i> Expediente / Pagos
                                         </a>
+                                        {% endif %}
+
+                                        <!-- Editar Ficha (Admin y Secretaría) -->
+                                        {% if rol in ['admin', 'secretaria'] %}
+                                        <a href="/estudiante/{{ est.id }}/editar" title="Editar Ficha" class="p-1.5 hover:bg-blue-50 text-blue-700 rounded-lg transition border border-blue-200">
+                                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                        </a>
+                                        <a href="/estudiante/{{ est.id }}/ficha-inscripcion-pdf" target="_blank" title="Ficha PDF" class="p-1.5 hover:bg-emerald-50 text-emerald-700 rounded-lg transition border border-emerald-200">
+                                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                                        </a>
+                                        {% endif %}
+
+                                        <!-- Eliminar Estudiante (ESTRICTAMENTE SOLO ADMIN) -->
                                         {% if rol == 'admin' %}
-                                        <a href="/estudiante/{{ e.id }}/pagos" class="px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 rounded-lg transition flex items-center gap-1 text-xs font-medium border border-emerald-200 bg-emerald-50/40">
-                                            <i data-lucide="dollar-sign" class="w-4 h-4"></i> Pagos
-                                        </a>
+                                        <form action="/estudiante/{{ est.id }}/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar permanentemente a {{ est.nombre }}?');" class="inline">
+                                            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" title="Eliminar Alumno" class="p-1.5 hover:bg-rose-50 text-rose-600 rounded-lg transition border border-rose-200">
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        </form>
                                         {% endif %}
                                     </div>
                                 </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="5" class="text-center py-8 text-gray-400">No hay estudiantes registrados.</td>
+                                <td colspan="5" class="text-center py-10 text-gray-400">
+                                    <div class="flex flex-col items-center justify-center space-y-2">
+                                        <i data-lucide="folder-open" class="w-8 h-8 text-gray-300"></i>
+                                        <p>No se encontraron estudiantes registrados con los filtros seleccionados.</p>
+                                    </div>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
+
         </div>
+
+        <!-- MODAL PARA INSCRIBIR ESTUDIANTE -->
+        <div id="modalEstudiante" class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center hidden z-50 overflow-y-auto p-4">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl p-6 space-y-6 my-auto">
+                <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                    <h3 class="text-lg font-bold text-gray-900">Inscribir Alumno y Ficha Técnica</h3>
+                    <button onclick="document.getElementById('modalEstudiante').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form action="/agregar" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                            <input type="text" name="nombre" required placeholder="Ej. Sofía Gómez" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">CUI / Documento de Identidad</label>
+                            <input type="text" name="cui" placeholder="Ej. 2548 12345 0101" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Grado / Nivel</label>
+                            <select name="grado" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white text-sm">
+                                <optgroup label="Nivel Preprimaria">
+                                    <option value="Pre-kinder">Pre-kinder</option>
+                                    <option value="Kínder">Kínder</option>
+                                    <option value="Preparatoria">Preparatoria</option>
+                                </optgroup>
+                                <optgroup label="Nivel Primaria">
+                                    <option value="1ro Primaria">1ro Primaria</option>
+                                    <option value="2do Primaria">2do Primaria</option>
+                                    <option value="3ro Primaria">3ro Primaria</option>
+                                    <option value="4to Primaria">4to Primaria</option>
+                                    <option value="5to Primaria">5to Primaria</option>
+                                    <option value="6to Primaria">6to Primaria</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Género</label>
+                            <select name="genero" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white text-sm">
+                                <option value="Masculino">Masculino</option>
+                                <option value="Femenino">Femenino</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Nacimiento</label>
+                            <input type="date" name="fecha_nacimiento" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Fotografía del Alumno</label>
+                            <input type="file" name="foto" accept=".jpg, .jpeg, .png" class="w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Padre</label>
+                            <input type="text" name="padre" placeholder="Ej. Juan Gómez" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre de la Madre</label>
+                            <input type="text" name="madre" placeholder="Ej. María Pérez" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tutor o Encargado</label>
+                            <input type="text" name="nombre_tutor" placeholder="Ej. Carlos Gómez" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono de Contacto</label>
+                            <input type="text" name="contacto_tutor" placeholder="Ej. +502 0000-0000" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Dirección Domiciliar</label>
+                            <input type="text" name="direccion" placeholder="Ej. Barrio El Centro" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Sangre</label>
+                            <input type="text" name="tipo_sangre" placeholder="Ej. O+" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Alergias o Enfermedades</label>
+                        <textarea name="alergias_enfermedades" rows="2" placeholder="Describir condiciones especiales..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                        <button type="button" onclick="document.getElementById('modalEstudiante').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">Inscribir Alumno</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
     </main>
 
+    <!-- Inicializar iconos y funciones responsive -->
     <script>
         lucide.createIcons();
-    </script>
-    <script>
-    function toggleSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-        sidebar.classList.toggle('-translate-x-full');
-        overlay.classList.toggle('hidden');
-    }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // Desvanecimiento automático de alertas flash tras 4 segundos
+        setTimeout(function() {
+            const contenedor = document.getElementById('contenedor-alertas');
+            if (contenedor) {
+                contenedor.style.opacity = '0';
+                setTimeout(function() {
+                    contenedor.remove();
+                }, 500);
+            }
+        }, 4000);
     </script>
 </body>
 </html>

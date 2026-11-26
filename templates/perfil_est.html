@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de {{ estudiante.nombre }} - Control Escolar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50:  '#f4f8eb',
+                100: '#e5efc9',
+                200: '#cce096',
+                300: '#aed05d',
+                400: '#7CB518', /* Apple green */
+                500: '#6b9d10',
+                600: '#5C8001', /* Avocado (Principal) */
+                700: '#496601',
+                800: '#395001',
+                900: '#2b3d01',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        /* Quitar el triángulo nativo de <details> y rotar la flecha al abrir */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] > summary .chevron { transform: rotate(180deg); }
+        details[open] > summary { border-bottom: 1px solid #e5e7eb; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
+
+{% include '_sidebar.html' %}
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col overflow-y-auto w-full">
+
+        <header class="bg-white border-b border-gray-200 px-6 sm:px-8 py-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+                <a href="/alumnos" class="inline-flex items-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-700 mb-2 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver a Alumnos
+                </a>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Perfil Estudiantil</h2>
+                <p class="text-sm text-gray-500">Expediente completo, estado de cuotas e historial financiero/académico</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                {% if rol in ['admin', 'secretaria'] %}
+                <a href="/estudiante/{{ estudiante.id }}/editar" class="px-3 py-2 hover:bg-amber-50 text-amber-700 rounded-lg transition flex items-center gap-1 text-sm font-medium border border-amber-200 bg-amber-50/40">
+                    <i data-lucide="edit" class="w-4 h-4"></i> Editar ficha
+                </a>
+                {% endif %}
+                {% if rol == 'admin' %}
+                <button type="button" onclick="document.getElementById('modalEstadoAlumno').classList.remove('hidden')" class="px-3 py-2 hover:bg-slate-100 text-slate-700 rounded-lg transition flex items-center gap-1 text-sm font-medium border border-slate-300 bg-white">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Estado / Grado
+                </button>
+                {% endif %}
+                <a href="{{ url_for('descargar_ficha_inscripcion_pdf', estudiante_id=estudiante.id) }}" target="_blank" rel="noopener" class="px-3 py-2 hover:bg-brand-50 text-brand-700 rounded-lg transition flex items-center gap-1 text-sm font-medium border border-brand-200 bg-brand-50/40">
+                    <i data-lucide="download" class="w-4 h-4"></i> Ficha de inscripción
+                </a>
+            </div>
+        </header>
+
+        <div class="p-4 sm:p-8 max-w-6xl mx-auto w-full space-y-6">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% if mensajes %}
+                    <div class="space-y-2" role="status">
+                        {% for cat, msg in mensajes %}
+                        <div class="p-4 rounded-xl text-sm font-medium flex items-center gap-2 {% if cat == 'success' %}bg-brand-50 text-brand-800 border border-brand-200{% else %}bg-rose-50 text-rose-800 border border-rose-200{% endif %}">
+                            <i data-lucide="{% if cat == 'success' %}check-circle{% else %}alert-circle{% endif %}" class="w-4 h-4 flex-shrink-0"></i>
+                            <span>{{ msg }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- DATOS GENERALES -->
+            <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <div class="flex flex-col sm:flex-row gap-6">
+                    <div class="flex-shrink-0">
+                        {% if estudiante.foto %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ estudiante.foto) }}" alt="Foto de {{ estudiante.nombre }}" class="w-28 h-36 object-cover rounded-lg border border-gray-200">
+                        {% else %}
+                        <div class="w-28 h-36 rounded-lg border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-xs text-gray-400 text-center px-2">Sin fotografía</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <h3 class="text-2xl font-bold text-gray-900">{{ estudiante.nombre }}</h3>
+                            {% if estudiante.estado_academico == 'Activo' %}
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-800">Activo</span>
+                            {% else %}
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">Inactivo</span>
+                            {% endif %}
+                        </div>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 text-sm">
+                            <div><dt class="text-xs uppercase font-semibold text-gray-500">CUI / Documento</dt><dd class="font-medium">{{ estudiante.cui or 'N/D' }}</dd></div>
+                            <div><dt class="text-xs uppercase font-semibold text-gray-500">Fecha de nacimiento</dt><dd class="font-medium">{{ estudiante.fecha_nacimiento.strftime('%d/%m/%Y') if estudiante.fecha_nacimiento else 'N/D' }}</dd></div>
+                            <div><dt class="text-xs uppercase font-semibold text-gray-500">Edad</dt><dd class="font-medium">{{ estudiante.edad ~ ' años' if estudiante.fecha_nacimiento else 'N/D' }}</dd></div>
+                            <div><dt class="text-xs uppercase font-semibold text-gray-500">Género</dt><dd class="font-medium">{{ estudiante.genero or 'N/D' }}</dd></div>
+                            <div><dt class="text-xs uppercase font-semibold text-gray-500">Grado Actual</dt><dd class="font-medium text-brand-700">{{ estudiante.grado }} (Ciclo {{ anio_activo }})</dd></div>
+                            <div><dt class="text-xs uppercase font-semibold text-gray-500">Tipo de sangre</dt><dd class="font-medium">{{ estudiante.tipo_sangre or 'N/D' }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <hr class="my-6 border-gray-200">
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm">
+                    <div>
+                        <h4 class="text-xs uppercase font-bold text-brand-700 mb-3 tracking-wider">Familia y contacto</h4>
+                        <dl class="space-y-2">
+                            <div class="flex gap-2"><dt class="w-28 flex-shrink-0 text-gray-500">Padre</dt><dd class="font-medium">{{ estudiante.padre or 'No registrado' }}</dd></div>
+                            <div class="flex gap-2"><dt class="w-28 flex-shrink-0 text-gray-500">Madre</dt><dd class="font-medium">{{ estudiante.madre or 'No registrado' }}</dd></div>
+                            <div class="flex gap-2"><dt class="w-28 flex-shrink-0 text-gray-500">Tutor / Encargado</dt><dd class="font-medium">{{ estudiante.tutor or 'No registrado' }}</dd></div>
+                            <div class="flex gap-2"><dt class="w-28 flex-shrink-0 text-gray-500">Teléfono</dt><dd class="font-medium">{{ estudiante.telefono or 'No registrado' }}</dd></div>
+                            <div class="flex gap-2"><dt class="w-28 flex-shrink-0 text-gray-500">Dirección</dt><dd class="font-medium">{{ estudiante.direccion or 'No registrada' }}</dd></div>
+                        </dl>
+                    </div>
+                    <div>
+                        <h4 class="text-xs uppercase font-bold text-rose-700 mb-3 tracking-wider">Información médica</h4>
+                        <p class="text-gray-700 whitespace-pre-line">{{ estudiante.alergias_enfermedades or 'Sin alergias ni enfermedades registradas.' }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ESTADO DE CUENTA Y MESES DEL CICLO ESCOLAR ACTIVO -->
+            <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-100 pb-3">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="calendar-check" class="w-5 h-5 text-brand-600"></i> Estado de Cuenta y Cuotas del Ciclo ({{ anio_activo }})
+                    </h3>
+                    <span class="text-xs text-gray-500 font-medium">Control automático por mes aplicado</span>
+                </div>
+
+                {% set meses_ciclo = [
+                    'Inscripción', 'Enero', 'Febrero', 'Marzo', 'Abril', 
+                    'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre'
+                ] %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+    {% for mes in meses_ciclo %}
+        {% set pago_encontrado = namespace(encontrado=false, monto=0, fecha='', concepto='', tuvo_anulado=false) %}
+        {% for p in pagos %}
+            {% if p.mes_aplicado == mes and p.anio_escolar == anio_activo %}
+                {% if p.estado == 'Anulado' %}
+                    {% set pago_encontrado.tuvo_anulado = true %}
+                {% else %}
+                    {% set pago_encontrado.encontrado = true %}
+                    {% set pago_encontrado.monto = p.monto %}
+                    {% set pago_encontrado.fecha = p.fecha %}
+                    {% set pago_encontrado.concepto = p.concepto %}
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+
+        <div class="p-3 rounded-xl border transition flex flex-col justify-between gap-2
+            {% if pago_encontrado.encontrado %}
+                bg-emerald-50/60 border-emerald-200 text-emerald-900
+            {% else %}
+                bg-rose-50/40 border-rose-200 text-rose-900
+            {% endif %}">
+
+            <div class="flex justify-between items-center">
+                <span class="font-bold text-sm">{{ mes }}</span>
+                {% if pago_encontrado.encontrado %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-200 text-emerald-800 flex items-center gap-1">
+                        <i data-lucide="check" class="w-3 h-3"></i> Al día
+                    </span>
+                {% else %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-200 text-rose-800 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3 h-3"></i> Pendiente
+                    </span>
+                {% endif %}
+            </div>
+
+            <div>
+                {% if pago_encontrado.encontrado %}
+                    <p class="text-xs font-semibold text-emerald-700">Q. {{ "%.2f"|format(pago_encontrado.monto) }}</p>
+                    <p class="text-[10px] text-gray-500">Pagado el: {{ pago_encontrado.fecha }}</p>
+                {% else %}
+                    <p class="text-xs text-rose-600 font-medium">Sin registro de pago válido</p>
+                    <p class="text-[10px] text-gray-400">
+                        {% if pago_encontrado.tuvo_anulado %}Tuvo un recibo anulado{% else %}Cuota no abonada{% endif %}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+            </section>
+
+            <!-- HISTORIAL FINANCIERO AGRUPADO POR CICLO ESCOLAR (NUEVO) -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-5 h-5 text-brand-600"></i> Historial Financiero por Ciclo Escolar
+                    </h3>
+                    <a href="/estudiante/{{ estudiante.id }}/historial-financiero-pdf" class="inline-flex items-center gap-1 text-sm text-brand-700 hover:text-brand-800 font-medium">
+                        <i data-lucide="download" class="w-4 h-4"></i> Estado de cuenta general PDF
+                    </a>
+                </div>
+
+                {% set pagos_por_anio = {} %}
+                {% for p in pagos %}
+                    {% set anio_pago = p.anio_escolar if p.anio_escolar else anio_activo %}
+                    {% if anio_pago not in pagos_por_anio %}
+                        {% set _ = pagos_por_anio.update({anio_pago: []}) %}
+                    {% endif %}
+                    {% set _ = pagos_por_anio[anio_pago].append(p) %}
+                {% endfor %}
+
+                <div class="space-y-3">
+{% for anio_p, lista_pagos in pagos_por_anio.items()|sort(reverse=true) %}
+{% set total_anio = namespace(suma=0) %}
+{% for p in lista_pagos %}
+    {% if p.estado != 'Anulado' %}
+        {% set total_anio.suma = total_anio.suma + p.monto %}
+    {% endif %}
+{% endfor %}
+
+<details class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" {% if anio_p == anio_activo %}open{% endif %}>
+    <summary class="cursor-pointer select-none px-5 py-4 bg-gray-50 hover:bg-gray-100/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <i data-lucide="chevron-down" class="chevron w-5 h-5 text-gray-400 transition-transform flex-shrink-0"></i>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="font-bold text-gray-900">Ciclo Financiero {{ anio_p }}</h4>
+                    {% if anio_p == anio_activo %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800 uppercase">En curso</span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-gray-500 mt-0.5">
+                    {{ lista_pagos|length }} movimiento{{ '' if lista_pagos|length == 1 else 's' }} registrado{{ '' if lista_pagos|length == 1 else 's' }}
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 text-sm pl-8 sm:pl-0">
+            <span class="text-gray-600">Total abonado válido: <b class="text-brand-700">Q. {{ "%.2f"|format(total_anio.suma) }}</b></span>
+        </div>
+    </summary>
+
+    <div class="w-full overflow-x-auto">
+        <table class="min-w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-100/70 text-gray-600 text-xs uppercase font-semibold border-b border-gray-200">
+                    <th scope="col" class="py-2.5 px-6">Concepto</th>
+                    <th scope="col" class="py-2.5 px-4">Mes Aplicado</th>
+                    <th scope="col" class="py-2.5 px-4">Fecha</th>
+                    <th scope="col" class="py-2.5 px-4 text-right">Monto</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+                {% for p in lista_pagos %}
+                {% set anulado = (p.estado == 'Anulado') %}
+                <tr class="{% if anulado %}bg-rose-50/40 text-gray-500{% else %}hover:bg-gray-50{% endif %} transition">
+                    <td class="py-2.5 px-6 font-medium">
+                        <span class="{% if anulado %}line-through text-gray-500{% else %}text-gray-900{% endif %}">{{ p.concepto }}</span>
+                        {% if anulado %}
+                        <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-100 text-rose-700 border border-rose-200">Anulado</span>
+                        {% if p.motivo_anulacion %}
+                        <p class="text-xs text-rose-600 font-normal mt-0.5">Motivo: {{ p.motivo_anulacion }}</p>
+                        {% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold {% if anulado %}bg-gray-100 text-gray-500 border border-gray-200{% else %}bg-brand-50 text-brand-700 border border-brand-200{% endif %}">
+                            {{ p.mes_aplicado or 'General' }}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-4 whitespace-nowrap text-gray-500">
+                        {% if p.fecha.strftime is defined %}{{ p.fecha.strftime('%d/%m/%Y') }}{% else %}{{ p.fecha }}{% endif %}
+                    </td>
+                    <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap {% if anulado %}line-through text-rose-500{% else %}text-brand-700{% endif %}">
+                        Q. {{ "%.2f"|format(p.monto or 0) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</details>
+{% endfor %}
+                </div>
+            </div>
+
+            <!-- HISTORIAL ACADÉMICO POR AÑO (cada ciclo arranca resumido y se despliega) -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-bold text-gray-900">Historial académico</h3>
+                    {% if historial %}
+                    <div class="flex items-center gap-1 text-sm">
+                        <button type="button" onclick="alternarCiclos(true)" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-200/60 font-medium transition inline-flex items-center gap-1">
+                            <i data-lucide="chevrons-down" class="w-4 h-4"></i> Expandir todo
+                        </button>
+                        <button type="button" onclick="alternarCiclos(false)" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-200/60 font-medium transition inline-flex items-center gap-1">
+                            <i data-lucide="chevrons-up" class="w-4 h-4"></i> Contraer todo
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-3">
+                    {% for anio, b in historial.items() %}
+                    {% set r = namespace(aprobadas=0, reprobadas=0, sin_notas=0) %}
+                    {% for n in b.notas %}
+                        {% if n.promedio_final <= 0 %}{% set r.sin_notas = r.sin_notas + 1 %}
+                        {% elif n.promedio_final >= 60 %}{% set r.aprobadas = r.aprobadas + 1 %}
+                        {% else %}{% set r.reprobadas = r.reprobadas + 1 %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <details class="ciclo bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                        <summary class="cursor-pointer select-none px-5 py-4 bg-gray-50 hover:bg-gray-100/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <i data-lucide="chevron-down" class="chevron w-5 h-5 text-gray-400 transition-transform flex-shrink-0"></i>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="font-bold text-gray-900">Ciclo {{ anio }} — {{ b.grado }}</h4>
+                                        {% if anio == anio_activo %}
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800 uppercase">En curso</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-0.5">
+                                        {{ b.notas|length }} asignatura{{ '' if b.notas|length == 1 else 's' }}
+                                        {% if r.aprobadas %}· <span class="text-brand-700 font-medium">{{ r.aprobadas }} aprobada{{ '' if r.aprobadas == 1 else 's' }}</span>{% endif %}
+                                        {% if r.reprobadas %}· <span class="text-rose-700 font-medium">{{ r.reprobadas }} reprobada{{ '' if r.reprobadas == 1 else 's' }}</span>{% endif %}
+                                        {% if r.sin_notas %}· {{ r.sin_notas }} sin notas{% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 text-sm pl-8 sm:pl-0">
+                                <span class="text-gray-600">Promedio: <b class="text-gray-900">{{ "%.1f"|format(b.promedio) }}</b></span>
+                                {% if rol == 'admin' %}
+                                <a href="/estudiante/{{ estudiante.id }}/boleta-historico-pdf/{{ anio }}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-brand-700 hover:text-brand-800 font-medium">
+                                    <i data-lucide="download" class="w-4 h-4"></i> PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                        </summary>
+
+                        <div class="w-full overflow-x-auto">
+                            <table class="min-w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-100/70 text-gray-600 text-xs uppercase font-semibold border-b border-gray-200">
+                                        <th scope="col" class="py-2.5 px-6">Asignatura</th>
+                                        <th scope="col" class="py-2.5 px-3 text-center">B1</th>
+                                        <th scope="col" class="py-2.5 px-3 text-center">B2</th>
+                                        <th scope="col" class="py-2.5 px-3 text-center">B3</th>
+                                        <th scope="col" class="py-2.5 px-3 text-center">B4</th>
+                                        <th scope="col" class="py-2.5 px-3 text-center">Promedio</th>
+                                        <th scope="col" class="py-2.5 px-3 text-center">Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200 text-sm">
+                                    {% for n in b.notas %}
+                                    <tr class="hover:bg-gray-50 transition">
+                                        <td class="py-2.5 px-6 font-medium text-gray-900">{{ n.materia }}</td>
+                                        <td class="py-2.5 px-3 text-center">{{ "%.1f"|format(n.bimestre_1) }}</td>
+                                        <td class="py-2.5 px-3 text-center">{{ "%.1f"|format(n.bimestre_2) }}</td>
+                                        <td class="py-2.5 px-3 text-center">{{ "%.1f"|format(n.bimestre_3) }}</td>
+                                        <td class="py-2.5 px-3 text-center">{{ "%.1f"|format(n.bimestre_4) }}</td>
+                                        <td class="py-2.5 px-3 text-center font-bold">{{ "%.1f"|format(n.promedio_final) }}</td>
+                                        <td class="py-2.5 px-3 text-center">
+                                            {% if n.promedio_final <= 0 %}
+                                            <span class="text-xs text-gray-400">Sin notas</span>
+                                            {% elif n.promedio_final >= 60 %}
+                                            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-800">Aprobado</span>
+                                            {% else %}
+                                            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Reprobado</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                    {% else %}
+                    <div class="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400">
+                        <i data-lucide="graduation-cap" class="w-10 h-10 mx-auto mb-2 text-gray-300"></i>
+                        Este estudiante aún no tiene historial académico.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+        {% if rol == 'admin' %}
+<div id="modalEstadoAlumno" class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-5">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+            <h3 class="text-lg font-bold text-gray-900">Actualizar Estado y Grado</h3>
+            <button type="button" onclick="document.getElementById('modalEstadoAlumno').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('actualizar_estado_estudiante', estudiante_id=estudiante.id) }}" method="POST" class="space-y-4">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <div>
+                <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Grado</label>
+                <select name="nuevo_grado" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-600 focus:outline-none bg-white text-sm">
+                    {% for g in ['Pre-kinder', 'Kínder', 'Preparatoria', '1ro Primaria', '2do Primaria', '3ro Primaria', '4to Primaria', '5to Primaria', '6to Primaria'] %}
+                        <option value="{{ g }}" {% if estudiante.grado == g %}selected{% endif %}>{{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Estado Académico</label>
+                <select name="estado_academico" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-600 focus:outline-none bg-white text-sm">
+                    <option value="Activo" {% if estudiante.estado_academico == 'Activo' %}selected{% endif %}>Activo</option>
+                    <option value="Inactivo" {% if estudiante.estado_academico == 'Inactivo' %}selected{% endif %}>Inactivo</option>
+                </select>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="document.getElementById('modalEstadoAlumno').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                    Cancelar
+                </button>
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition">
+                    Guardar cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function alternarCiclos(abrir) {
+            document.querySelectorAll('details.ciclo').forEach(function (d) { d.open = abrir; });
+        }
+    </script>
+</body>
+</html>

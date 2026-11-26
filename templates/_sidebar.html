@@ -1,0 +1,130 @@
+{#
+  ============================================================
+  SIDEBAR UNIFICADO - Hope4Guatemala
+  Uso en cada plantilla (dentro de <body>, antes de <main>):
+      {% include '_sidebar.html' %}
+  Roles: admin | secretaria | maestro
+  Paleta: Avocado #5C8001 · Apple #7CB518 · Orange #FF5E00
+          Orange web #FFAE21 · Citrine #F3DE2C
+  ============================================================
+#}
+{% set rol_actual = (rol if rol is defined and rol else session.get('rol')) %}
+{% set ruta = request.path %}
+
+{% macro nav_link(href, icon, label, activo=False, acento=False) %}
+    <a href="{{ href }}" {% if activo %}aria-current="page"{% endif %}
+       class="group relative flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-150
+              {% if activo %}bg-[#5C8001] text-white shadow-md shadow-black/20 ring-1 ring-[#7CB518]/40{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+        {% if activo %}<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#F3DE2C]"></span>{% endif %}
+        <i data-lucide="{{ icon }}" class="w-5 h-5 flex-shrink-0 {% if activo %}text-[#F3DE2C]{% elif acento %}text-[#FFAE21] group-hover:text-[#F3DE2C]{% else %}text-[#7CB518] group-hover:text-[#F3DE2C]{% endif %}"></i>
+        <span class="truncate">{{ label }}</span>
+    </a>
+{% endmacro %}
+
+<!-- BANNER / HEADER SUPERIOR PARA MÓVIL -->
+<div class="relative bg-[#1c2707] text-white p-4 flex justify-between items-center md:hidden border-b border-black/30 z-30 flex-shrink-0">
+    <div class="absolute inset-x-0 top-0 h-1 flex">
+        <span class="flex-1 bg-[#5C8001]"></span><span class="flex-1 bg-[#7CB518]"></span><span class="flex-1 bg-[#FF5E00]"></span><span class="flex-1 bg-[#FFAE21]"></span><span class="flex-1 bg-[#F3DE2C]"></span>
+    </div>
+    <div class="flex items-center gap-2">
+        <span class="font-bold text-base tracking-wide">Hope4Guatemala</span>
+    </div>
+    <button type="button" onclick="h4gToggleSidebar()" aria-label="Abrir menú" class="p-2 rounded-lg bg-white/10 text-slate-100 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#F3DE2C]">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+    </button>
+</div>
+
+<!-- OVERLAY OSCURO PARA MÓVIL -->
+<div id="sidebar-overlay" onclick="h4gToggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity"></div>
+
+<!-- BARRA LATERAL (SIDEBAR RESPONSIVE) -->
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#1f2c08] via-[#18230a] to-[#121a07] text-white flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out flex-shrink-0 overflow-y-auto border-r border-black/30">
+    <div>
+        <!-- Franja de paleta -->
+        <div class="h-1 flex">
+            <span class="flex-1 bg-[#5C8001]"></span><span class="flex-1 bg-[#7CB518]"></span><span class="flex-1 bg-[#FF5E00]"></span><span class="flex-1 bg-[#FFAE21]"></span><span class="flex-1 bg-[#F3DE2C]"></span>
+        </div>
+
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-gradient-to-br from-[#7CB518] to-[#5C8001] rounded-lg shadow-md ring-1 ring-white/10">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <h1 class="text-lg font-bold tracking-wide">Hope4Guatemala</h1>
+                        <p class="text-[10px] uppercase tracking-[0.18em] text-[#FFAE21] font-semibold">Control Escolar</p>
+                    </div>
+                </div>
+                <button type="button" onclick="h4gToggleSidebar()" aria-label="Cerrar menú" class="md:hidden text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <nav class="space-y-1.5" aria-label="Navegación principal">
+                <!-- Dashboard (todos los roles) -->
+                {{ nav_link('/dashboard', 'layout-dashboard', 'Dashboard', activo=(ruta == '/dashboard')) }}
+
+                <!-- Alumnos (admin, secretaria y maestro) -->
+                {% if rol_actual in ['admin', 'secretaria', 'maestro'] %}
+                    {{ nav_link('/alumnos', 'users', 'Alumnos',
+                                activo=(ruta.startswith('/alumnos') or ruta.startswith('/admin/estudiante') or ruta == '/agregar'
+                                        or (ruta.startswith('/estudiante/') and not ruta.endswith('/notas')))) }}
+                {% endif %}
+
+                <!-- Calificaciones (admin y maestro) -->
+                {% if rol_actual in ['admin', 'maestro'] %}
+                    {{ nav_link('/calificaciones', 'file-text', 'Calificaciones',
+                                activo=(ruta.startswith('/calificaciones') or ruta.endswith('/notas') or ruta.startswith('/docente'))) }}
+                {% endif %}
+
+                <!-- Gestión de Pagos (admin y secretaria) -->
+                {% if rol_actual in ['admin', 'secretaria'] %}
+                    {{ nav_link('/pagos', 'wallet', 'Gestión de Pagos', activo=(ruta.startswith('/pagos') or ruta.startswith('/pago/')), acento=True) }}
+                {% endif %}
+
+                <!-- Sección exclusiva de Administración -->
+                {% if rol_actual == 'admin' %}
+                <div class="pt-4 mt-4 border-t border-white/10 space-y-1.5">
+                    <p class="px-4 pb-1 text-[11px] font-bold uppercase text-[#FFAE21] tracking-[0.16em]">Administración</p>
+                    {{ nav_link('/usuarios', 'user-cog', 'Gestión de Personal', activo=ruta.startswith('/usuarios'), acento=True) }}
+                    {{ nav_link('/admin/historial-academico', 'history', 'Histórico de notas', activo=ruta.startswith('/admin/historial')) }}
+                </div>
+                {% endif %}
+
+                <!-- Sección para Secretaría -->
+                {% if rol_actual == 'secretaria' %}
+                <div class="pt-4 mt-4 border-t border-white/10 space-y-1.5">
+                    <p class="px-4 pb-1 text-[11px] font-bold uppercase text-[#FFAE21] tracking-[0.16em]">Secretaría</p>
+                    {{ nav_link('/admin/historial-academico', 'history', 'Histórico de notas', activo=ruta.startswith('/admin/historial')) }}
+                </div>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <!-- USUARIO LOGUEADO Y SALIDA -->
+    <div class="p-4 border-t border-white/10 bg-black/20 flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#5C8001]/40 ring-2 ring-[#FFAE21] flex items-center justify-center font-bold text-[#F3DE2C] uppercase flex-shrink-0">
+                {{ (session.get('username') or '?')[0] }}
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold capitalize truncate">{{ session.get('username') }}</p>
+                <p class="text-[11px] text-[#FFAE21] uppercase font-bold tracking-wider">{{ rol_actual }}</p>
+            </div>
+        </div>
+        <a href="/logout" title="Cerrar Sesión" aria-label="Cerrar sesión" class="p-2 rounded-lg text-slate-400 hover:text-[#FF5E00] hover:bg-white/5 transition">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+        </a>
+    </div>
+</aside>
+
+<script>
+    function h4gToggleSidebar() {
+        var s = document.getElementById('sidebar');
+        var o = document.getElementById('sidebar-overlay');
+        if (s) s.classList.toggle('-translate-x-full');
+        if (o) o.classList.toggle('hidden');
+    }
+</script>

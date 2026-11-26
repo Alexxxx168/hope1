@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Estudiante - Control Escolar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              emerald: {
+                50:  '#f4f8eb',
+                100: '#e5efc9',
+                200: '#cce096',
+                300: '#aed05d',
+                400: '#7CB518',
+                500: '#6b9d10',
+                600: '#5C8001', /* Avocado Principal */
+                700: '#496601',
+                800: '#395001',
+                900: '#2b3d01',
+              }
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
+
+{% include '_sidebar.html' %}
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col overflow-y-auto w-full">
+        <header class="bg-white border-b border-gray-200 px-6 sm:px-8 py-5 flex justify-between items-center">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900">
+                    Editar Ficha de Estudiante
+                </h2>
+                <p class="text-sm text-gray-500">
+                    Actualizando expediente de: <span class="font-semibold text-emerald-700">{{ estudiante.nombre }}</span>
+                </p>
+            </div>
+            <a href="/alumnos" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver
+            </a>
+        </header>
+
+        <div class="p-6 sm:p-8 max-w-4xl mx-auto w-full">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="mb-6 space-y-2">
+      {% for category, message in messages %}
+        <div class="px-4 py-3 rounded-lg text-sm font-medium border {% if category == 'error' %}bg-red-50 text-red-700 border-red-200{% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+            <form method="POST" action="/estudiante/{{ estudiante.id }}/editar" enctype="multipart/form-data" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                
+                <!-- DATOS PERSONALES -->
+                <div>
+                    <h3 class="text-md font-bold text-slate-800 border-b border-gray-100 pb-2 mb-4 flex items-center gap-2">
+                        <i data-lucide="user" class="w-5 h-5 text-emerald-600"></i> Datos Personales
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Nombre Completo *</label>
+                            <input type="text" name="nombre" value="{{ estudiante.nombre }}" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Grado *</label>
+                            <select name="grado" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                                {% for g in ['Pre-kinder', 'Kínder', 'Preparatoria', '1ro Primaria', '2do Primaria', '3ro Primaria', '4to Primaria', '5to Primaria', '6to Primaria'] %}
+                                <option value="{{ g }}" {% if estudiante.grado == g %}selected{% endif %}>{{ g }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">CUI / Documento</label>
+                            <input type="text" name="cui" value="{{ estudiante.cui or '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Fecha de Nacimiento</label>
+                            <input type="date" name="fecha_nacimiento" value="{{ estudiante.fecha_nacimiento.strftime('%Y-%m-%d') if estudiante.fecha_nacimiento else '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Género</label>
+                            <select name="genero" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                                <option value="Masculino" {% if estudiante.genero == 'Masculino' %}selected{% endif %}>Masculino</option>
+                                <option value="Femenino" {% if estudiante.genero == 'Femenino' %}selected{% endif %}>Femenino</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Actualizar Fotografía</label>
+                            <input type="file" name="foto" accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATOS DE CONTACTO Y FAMILIA -->
+                <div>
+                    <h3 class="text-md font-bold text-slate-800 border-b border-gray-100 pb-2 mb-4 flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i> Información Familiar
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Nombre del Padre</label>
+                            <input type="text" name="padre" value="{{ estudiante.padre or '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Nombre de la Madre</label>
+                            <input type="text" name="madre" value="{{ estudiante.madre or '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Tutor o Encargado</label>
+                            <input type="text" name="tutor" value="{{ estudiante.tutor or '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Teléfono de Contacto</label>
+                            <input type="text" name="telefono" value="{{ estudiante.telefono or '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Dirección Domiciliar</label>
+                            <input type="text" name="direccion" value="{{ estudiante.direccion or '' }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATOS MÉDICOS -->
+                <div>
+                    <h3 class="text-md font-bold text-slate-800 border-b border-gray-100 pb-2 mb-4 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-5 h-5 text-emerald-600"></i> Ficha Médica
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Tipo de Sangre</label>
+                            <input type="text" name="tipo_sangre" value="{{ estudiante.tipo_sangre or '' }}" placeholder="Ej. A+, O-" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Alergias / Padecimientos</label>
+                            <textarea name="alergias_enfermedades" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">{{ estudiante.alergias_enfermedades or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-100">
+                    <a href="/alumnos" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition">Cancelar</a>
+                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition shadow-sm">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
