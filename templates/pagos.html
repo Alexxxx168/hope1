@@ -173,37 +173,75 @@
                     </div>
                 </form>
             </details>
-<div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-6">
-    <div class="flex items-center gap-2">
-        <i data-lucide="file-text" class="w-5 h-5 text-emerald-600"></i>
-        <span class="font-bold text-gray-800 text-sm">Reportes de Cierre de Caja</span>
+<div class="bg-white rounded-2xl border border-gray-200 shadow-sm mb-6 overflow-hidden">
+
+    <!-- Encabezado -->
+    <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-emerald-50/70 to-white">
+        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+        </div>
+        <div>
+            <h3 class="font-bold text-gray-900 text-sm leading-tight">Reportes de Cierre de Caja</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Descarga el resumen de ingresos en PDF por mes o por rango de fechas</p>
+        </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-4">
+    <!-- Contenido -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-gray-100">
+
         <!-- Cierre Mensual -->
-        <form action="{{ url_for('descargar_corte_caja_mensual_pdf') }}" method="GET" class="flex items-center gap-2">
-            <input type="month" name="mes" value="{{ mes_actual if mes_actual else '' }}" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                <i data-lucide="download" class="w-4 h-4"></i> PDF Mensual
-            </button>
+        <form action="{{ url_for('descargar_corte_caja_mensual_pdf') }}" method="GET" class="p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-50 text-emerald-600">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Cierre mensual</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+                <div class="flex-1">
+                    <label for="corte_mes" class="block text-xs font-medium text-gray-600 mb-1">Mes</label>
+                    <input type="month" id="corte_mes" name="mes" value="{{ mes_actual if mes_actual else '' }}"
+                           class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                </div>
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-lg text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    PDF Mensual
+                </button>
+            </div>
         </form>
 
         <!-- Cierre por Rango (Desde -> Hasta hoy máx) -->
-        <form action="{{ url_for('descargar_corte_caja_rango_pdf') }}" method="GET" class="flex flex-wrap items-center gap-2">
-            <label class="text-xs text-gray-600 font-medium">Desde:</label>
-            <input type="date" id="corte_desde" name="desde" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <form action="{{ url_for('descargar_corte_caja_rango_pdf') }}" method="GET" class="p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700">
+                    <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Cierre por rango (semanas)</span>
+            </div>
 
-            <label class="text-xs text-gray-600 font-medium">Hasta:</label>
-            <input type="date" id="corte_hasta" name="hasta" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-
-            <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                <i data-lucide="calendar-range" class="w-4 h-4"></i> PDF por Semanas
-            </button>
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+                <div class="flex-1">
+                    <label for="corte_desde" class="block text-xs font-medium text-gray-600 mb-1">Desde</label>
+                    <input type="date" id="corte_desde" name="desde"
+                           class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition">
+                </div>
+                <div class="flex-1">
+                    <label for="corte_hasta" class="block text-xs font-medium text-gray-600 mb-1">Hasta</label>
+                    <input type="date" id="corte_hasta" name="hasta"
+                           class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition">
+                </div>
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white rounded-lg text-sm font-semibold shadow-sm transition whitespace-nowrap">
+                    <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                    PDF por Semanas
+                </button>
+            </div>
         </form>
+
     </div>
 </div>
-
-<script>
 (function () {
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
