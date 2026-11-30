@@ -173,19 +173,56 @@
                     </div>
                 </form>
             </details>
+<div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-6">
+    <div class="flex items-center gap-2">
+        <i data-lucide="file-text" class="w-5 h-5 text-emerald-600"></i>
+        <span class="font-bold text-gray-800 text-sm">Reportes de Cierre de Caja</span>
+    </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-6">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="file-text" class="w-5 h-5 text-emerald-600"></i>
-                    <span class="font-bold text-gray-800 text-sm">Reporte de Cierre de Caja</span>
-                </div>
-                <form action="{{ url_for('descargar_corte_caja_mensual_pdf') }}" method="GET" class="flex items-center gap-2">
-                    <input type="month" name="mes" value="{{ mes_actual if mes_actual else '' }}" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                        <i data-lucide="download" class="w-4 h-4"></i> Descargar PDF Mensual
-                    </button>
-                </form>
-            </div>
+    <div class="flex flex-wrap items-center gap-4">
+        <!-- Cierre Mensual -->
+        <form action="{{ url_for('descargar_corte_caja_mensual_pdf') }}" method="GET" class="flex items-center gap-2">
+            <input type="month" name="mes" value="{{ mes_actual if mes_actual else '' }}" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i> PDF Mensual
+            </button>
+        </form>
+
+        <!-- Cierre por Rango (Desde -> Hasta hoy máx) -->
+        <form action="{{ url_for('descargar_corte_caja_rango_pdf') }}" method="GET" class="flex flex-wrap items-center gap-2">
+            <label class="text-xs text-gray-600 font-medium">Desde:</label>
+            <input type="date" id="corte_desde" name="desde" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+            <label class="text-xs text-gray-600 font-medium">Hasta:</label>
+            <input type="date" id="corte_hasta" name="hasta" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+            <button type="submit" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="calendar-range" class="w-4 h-4"></i> PDF por Semanas
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    const hoyStr = `${yyyy}-${mm}-${dd}`;
+
+    const inputDesde = document.getElementById('corte_desde');
+    const inputHasta = document.getElementById('corte_hasta');
+
+    if (inputHasta) {
+        inputHasta.max = hoyStr;
+        if (!inputHasta.value) inputHasta.value = hoyStr;
+    }
+    if (inputDesde) {
+        inputDesde.max = hoyStr;
+    }
+})();
+</script>
 
             <!-- HISTORIAL DE TRANSACCIONES -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

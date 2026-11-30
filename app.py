@@ -2096,6 +2096,181 @@ def descargar_corte_caja_mensual_pdf():
     )
 
 
+@app.route('/admin/corte-caja-rango-pdf', methods=['GET'])
+def descargar_corte_caja_rango_pdf():
+    if not usuario_puede_secretaria():
+        return redirect(url_for('login'))
+
+    hoy = datetime.now().date()
+    hoy_str = hoy.strftime('%Y-%m-%d')
+
+    desde_raw = (request.args.get('desde') or '').strip()
+    hasta_raw = (request.args.get('hasta') or '').strip()
+
+    try:
+        fecha_hasta = datetime.strptime(hasta_raw, '%Y-%m-%d').date() if hasta_raw else hoy
+    except ValueError:
+        fecha_hasta = hoy
+
+    # No permitir días futuros
+    if fecha_hasta > hoy:
+        fecha_hasta = hoy
+
+    try:
+        fecha_desde = datetime.strptime(desde_raw, '%Y-%m-%d').date() if desde_raw else fecha_hasta
+    except ValueError:
+        fecha_desde = fecha_hasta
+
+    if fecha_desde > hoy:
+        fecha_desde = hoy
+
+    # Si eligen "desde" posterior a "hasta", intercambiar para no devolver vacío por error de orden
+    if fecha_desde > fecha_hasta:
+        fecha_desde, fecha_hasta = fecha_hasta, fecha_desde
+
+    desde_str = fecha_desde.strftime('%Y-%m-%d')
+    hasta_str = fecha_hasta.strftime('%Y-%m-%d')
+
+    if desde_str == hasta_str:
+        rango_label = f"{fecha_desde.strftime('%d/%m/%Y')}"
+        rango_archivo = desde_str
+    else:
+        rango_label = f"{fecha_desde.strftime('%d/%m/%Y')} al {fecha_hasta.strftime('%d/%m/%Y')}"
+        rango_archivo = f"{desde_str}_a_{hasta_str}"
+
+    pagos_rango = Pago.query.filter(
+        Pago.fecha >= desde_str,
+        Pago.fecha <= hasta_str
+    ).order_by(Pago.id.desc()).all()
+
+    buffer = io.BytesIO()
+
+    doc = SimpleDocTemplate(
+        buffer, pagesize=letter, rightMargin=35, leftMargin=35,
+        topMargin=30, bottomMargin=35
+    )
+
+    elements = []
+    rango_escapado = escape(rango_label)
+
+    agregar_encabezado_pdf(
+        elements, f'Corte de Caja por Rango — {rango_escapado}', 55
+    )
+
+    _, _, cuerpo = estilos_pdf()
+
+    pagos_activos = [
+        p for p in pagos_rango
+        if (p.estado or 'Activo') == 'Activo'
+    ]
+
+    total_recaudado = sum(
+        float(p.monto or 0.0) for p in pagos_activos
+    )
+
+    elements.extend([
+        Paragraph(f'<b>Período del Reporte:</b> {rango_escapado}', cuerpo),
+        Paragraph(f'<b>Total de Movimientos en Caja:</b> {len(pagos_rango)} transacciones', cuerpo),
+        Paragraph(f'<b>Movimientos Activos:</b> {len(pagos_activos)} transacciones', cuerpo),
+        Paragraph(f'<b>Movimientos Anulados:</b> {len(pagos_rango) - len(pagos_activos)} transacciones', cuerpo),
+        Spacer(1, 8),
+    ])
+
+    data = [['No.', 'Alumno(a)', 'Concepto', 'Mes Aplicado', 'Fecha', 'Monto (Q.)']]
+
+    for idx, p in enumerate(pagos_rango, start=1):
+        nombre_est = p.estudiante.nombre if p.estudiante else 'Desconocido'
+        monto_val = float(p.monto or 0.0)
+        es_anulado = (p.estado == 'Anulado')
+
+        concepto_txt = (
+            f"{p.concepto or ''} [ANULADO: {p.motivo_anulacion or 'Sin motivo'}]"
+            if es_anulado
+            else (p.concepto or '')
+        )
+
+        monto_txt = (
+            f'Q. {monto_val:.2f} (Anulado)'
+            if es_anulado
+            else f'Q. {monto_val:.2f}'
+        )
+
+        data.append([
+            str(idx),
+            Paragraph(escape(str(nombre_est or '')), cuerpo),
+            Paragraph(escape(str(concepto_txt)), cuerpo),
+            Paragraph(escape(str(p.mes_aplicado or 'General')), cuerpo),
+            Paragraph(escape(str(p.fecha or '')), cuerpo),
+            monto_txt
+        ])
+
+    tabla = Table(
+        data,
+        colWidths=[30, 140, 110, 80, 70, 90],
+        repeatRows=1
+    )
+
+    tabla.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#065F46')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('ALIGN', (1, 1), (2, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 7.5),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E1')),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#F8FAFC')),
+        ('TOPPADDING', (0, 0), (-1, -1), 5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+    ]))
+
+    for fila, pago in enumerate(pagos_rango, start=1):
+        if pago.estado == 'Anulado':
+            tabla.setStyle(TableStyle([
+                ('TEXTCOLOR', (0, fila), (-1, fila), colors.HexColor('#DC2626')),
+                ('BACKGROUND', (0, fila), (-1, fila), colors.HexColor('#FEF2F2')),
+            ]))
+
+    elements.extend([tabla, Spacer(1, 15)])
+
+    elements.append(Paragraph(
+        f'<b>TOTAL RECAUDADO EN EL PERÍODO: Q. {total_recaudado:.2f}</b>',
+        ParagraphStyle(
+            'TotalCajaRango',
+            parent=cuerpo,
+            fontName='Helvetica-Bold',
+            fontSize=12,
+            textColor=colors.HexColor('#065F46'),
+            alignment=2
+        )
+    ))
+
+    elements.append(Spacer(1, 35))
+
+    firmas = Table([
+        ['____________________________________', '____________________________________'],
+        ['Firma de Elaborado (Secretaría)', 'Firma y Sello de Dirección']
+    ], colWidths=[250, 250])
+
+    firmas.setStyle(TableStyle([
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#4B5563')),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+    ]))
+
+    elements.append(firmas)
+
+    doc.build(elements)
+    buffer.seek(0)
+
+    filename = f"Corte_Caja_{rango_archivo}.pdf"
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/pdf'
+    )
+
 # -----------------------------------------------------------------------------
 # PDF: RECIBO MEMBRETADO INDIVIDUAL
 # -----------------------------------------------------------------------------
